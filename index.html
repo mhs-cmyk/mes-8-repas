@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#315c48">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mes 8 repas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mes 8 repas économiques</title>
+<style>
+:root{--green:#315c48;--pale:#edf4ee;--ink:#202820;--muted:#66736a;--line:#dce5dd;--paper:#fff;--bg:#f5f7f4;--orange:#b56a28}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:#e4eee6;font-size:14px}
+nav{display:flex;gap:8px;padding:12px 12px 4px;position:sticky;top:0;background:var(--bg);z-index:5;overflow:auto}
+nav button{border:1px solid var(--line);background:white;border-radius:999px;padding:10px 14px;white-space:nowrap;font-weight:650;color:var(--green)}
+nav button.active{background:var(--green);color:white;border-color:var(--green)}
+main{padding:12px;max-width:760px;margin:auto}.panel{display:none}.panel.active{display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px;box-shadow:0 2px 8px #183b2010}
+h2{font-size:20px;margin:4px 0 12px}h3{font-size:17px;margin:0 0 6px}.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.stat{background:var(--pale);border-radius:13px;padding:12px}.stat b{display:block;font-size:20px;color:var(--green)}
+.progress{height:8px;background:#e6ece6;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--green);width:0}
+.group-title{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;font-weight:750;color:var(--green)}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #edf0ed}.item:last-child{border-bottom:0}
+.item input{width:21px;height:21px;accent-color:var(--green);flex:none;margin-top:1px}.item label{flex:1}.qty{color:var(--muted);font-size:13px;display:block}.checked label{text-decoration:line-through;color:#89928b}
+.pill{display:inline-block;background:var(--pale);color:var(--green);border-radius:99px;padding:3px 8px;font-size:12px;font-weight:700}
+.meal{display:flex;justify-content:space-between;gap:12px;align-items:center}.meal .price{white-space:nowrap;color:var(--green);font-weight:750}
+button.action{border:0;background:var(--green);color:white;border-radius:10px;padding:10px 13px;font-weight:700;margin-top:8px}
+button.light{background:var(--pale);color:var(--green)}
+.recipe{margin-bottom:12px}.recipe summary{font-weight:750;cursor:pointer;list-style:none}.recipe summary::-webkit-details-marker{display:none}.recipe summary:after{content:"＋";float:right;color:var(--green)}.recipe[open] summary:after{content:"−"}
+.recipe-body{padding-top:12px}.recipe-body h4{margin:12px 0 5px;color:var(--green)}.recipe-body ul,.recipe-body ol{padding-left:22px;margin:5px 0}.recipe-body li{margin:5px 0}
+.note{background:#fff7e9;border:1px solid #f1dfbf;border-radius:12px;padding:11px;font-size:13px;margin:12px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:650px){main{padding:18px}.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>🥕 Mes 8 repas économiques</h1><p>3 personnes · 8 repas · liste, placards et recettes pas à pas</p></header>
+<nav>
+<button class="active" data-tab="courses">🛒 Courses</button>
+<button data-tab="placards">🏠 À vérifier</button>
+<button data-tab="recettes">🍽️ Recettes</button>
+<button data-tab="budget">€ Budget</button>
+</nav>
+<main>
+<section id="courses" class="panel active">
+ <div class="card"><h2>Liste de courses</h2><p class="muted">Coche les produits au fur et à mesure. Les cases restent mémorisées sur cet appareil.</p>
+ <div class="stats"><div class="stat"><b id="bought">0 / 0</b><span class="muted">articles cochés</span></div><div class="stat"><b id="remaining">0</b><span class="muted">à prendre</span></div></div>
+ <div class="progress"><span id="bar"></span></div>
+ <button class="action light" onclick="resetChecks('shop')">Réinitialiser la liste</button>
+ </div>
+ <div id="shopping-list"></div>
+</section>
+<section id="placards" class="panel">
+ <div class="card"><h2>À vérifier chez toi</h2><p class="muted">Coche ce que tu as déjà. Ces produits sont inclus dans la liste complète, mais tu n'auras pas besoin de les racheter s'ils sont disponibles.</p><div id="pantry-list"></div><button class="action light" onclick="resetChecks('pantry')">Tout décocher</button></div>
+</section>
+<section id="recettes" class="panel">
+ <div class="card"><h2>Les 8 repas</h2><p class="muted">Quantités prévues pour 3 personnes. Ouvre un plat pour voir les ingrédients et les étapes.</p><div id="recipes"></div></div>
+</section>
+<section id="budget" class="panel">
+ <div class="card"><h2>Budget estimatif</h2><div class="stats"><div class="stat"><b>37,80 €</b><span class="muted">valeur estimée consommée</span></div><div class="stat"><b>55–65 €</b><span class="muted">caisse si tout est à acheter</span></div></div>
+ <p>Les montants sont des estimations, pas des prix relevés en temps réel. Le panier réel dépend des marques, des conditionnements et du magasin.</p>
+ <h3>Prix par repas</h3><div id="budget-list"></div>
+ <div class="note"><b>À retenir :</b> les 37,80 € correspondent à une estimation de la part utilisée des produits. Le panier de caisse peut être plus élevé, car il faut parfois acheter un paquet ou une bouteille entière. Si tu as déjà huile, farine, riz, pâtes ou condiments, coche-les dans « À vérifier » et ne les rachète pas.</div>
+ </div>
+</section>
+</main>
+<footer>Astuce iPhone : dans Safari, touche Partager puis « Sur l’écran d’accueil ».</footer>
+<script>
+const groups = [
+ ["Fruits & légumes",[
+ ["Pommes de terre","3 kg"],["Carottes","1,5 kg"],["Oignons","1 kg"],["Poireaux","1 kg"],["Chou blanc","1 petit"],["Salade verte ou crudités","1 petit sachet / 1 salade"]
+ ]],
+ ["Épicerie & féculents",[
+ ["Lentilles vertes","500 g"],["Riz","500 g"],["Spaghettis","500 g"],["Farine","500 g"],["Haricots blancs","2 boîtes"],["Tomates concassées","2 boîtes"],["Petits pois surgelés","300 g"]
+ ]],
+ ["Frais & protéines",[
+ ["Œufs","12"],["Saucisse","300 g"],["Jambon","3 tranches"],["Fromage râpé","200 g"],["Lait","1 litre"],["Yaourt nature","1 pot"],["Beurre","1 plaquette"]
+ ]],
+ ["Huiles & condiments",[
+ ["Huile","1 bouteille"],["Moutarde","1 pot"],["Sauce soja (facultative)","1 petite bouteille"],["Sel","1 paquet"],["Poivre","1 paquet / moulin"],["Herbes de Provence","1 pot"],["Vinaigre","1 bouteille"],["Levure chimique","1 sachet"]
+ ]]
+];
+const pantry = ["Huile","Farine","Riz","Spaghettis / pâtes","Sel","Poivre","Herbes de Provence","Moutarde","Vinaigre","Beurre","Levure chimique","Sauce soja"];
+const meals = [
+{name:"Tortilla paysanne, salade de carottes",price:"3,50 €",time:"35 min",ingredients:["600 g de pommes de terre","1 oignon","5 œufs","2 carottes","1 c. à soupe d'huile","Vinaigre, sel et poivre"],steps:["Éplucher les pommes de terre et les couper en fines rondelles. Émincer l'oignon.","Faire cuire pommes de terre et oignon dans une poêle avec l'huile, à feu moyen, 15 à 20 minutes. Remuer régulièrement.","Battre les œufs dans un saladier, saler et poivrer. Ajouter les légumes cuits.","Verser dans la poêle et cuire à feu doux 6 à 8 minutes. Retourner avec une assiette et cuire encore 3 à 5 minutes.","Râper les carottes et les assaisonner avec vinaigre, huile, sel et poivre. Servir avec la tortilla."]},
+{name:"Lentilles mijotées aux carottes et riz",price:"4,00 €",time:"40 min",ingredients:["200 g de lentilles vertes","150 g de riz","2 carottes","1 oignon","1/2 boîte de tomates concassées","1 c. à café de moutarde (facultatif)","1 c. à soupe d'huile, sel, poivre"],steps:["Rincer les lentilles. Émincer l'oignon et couper les carottes en petits dés.","Faire revenir l'oignon et les carottes dans l'huile pendant 5 minutes.","Ajouter les lentilles, les tomates et environ 600 ml d'eau. Poivrer légèrement.","Laisser mijoter 25 à 30 minutes, jusqu'à ce que les lentilles soient tendres. Ajouter un peu d'eau si nécessaire. Saler en fin de cuisson et incorporer la moutarde.","Pendant ce temps, cuire le riz dans une casserole d'eau selon les indications du paquet. Égoutter et servir avec les lentilles."]},
+{name:"Gratin de poireaux et pommes de terre",price:"4,80 €",time:"55 min",ingredients:["600 g de pommes de terre","600 g de poireaux","30 g de beurre","30 g de farine","400 ml de lait","60 g de fromage râpé","Sel, poivre"],steps:["Préchauffer le four à 190 °C. Éplucher les pommes de terre et les couper en rondelles fines.","Laver soigneusement les poireaux, les émincer et les faire fondre 8 à 10 minutes avec une noisette de beurre et un peu d'eau.","Préparer la béchamel : faire fondre le beurre, ajouter la farine et mélanger 1 minute. Verser le lait progressivement en fouettant. Cuire jusqu'à épaississement. Saler et poivrer.","Dans un plat, alterner pommes de terre et poireaux. Verser la béchamel et parsemer de fromage.","Couvrir de papier cuisson ou aluminium et cuire 30 minutes. Découvrir puis poursuivre 10 à 15 minutes, jusqu'à ce que les pommes de terre soient tendres et le dessus doré."]},
+{name:"Riz sauté aux œufs et petits pois",price:"4,20 €",time:"25 min",ingredients:["250 g de riz","3 œufs","150 g de petits pois","1 carotte","1/2 oignon","1 c. à soupe d'huile","1 c. à soupe de sauce soja (facultatif)"],steps:["Cuire le riz, l'égoutter puis l'étaler quelques minutes pour qu'il refroidisse un peu. Un reste de riz froid convient très bien.","Couper la carotte en petits dés. Émincer l'oignon. Faire revenir les deux dans l'huile 5 minutes.","Ajouter les petits pois avec un petit fond d'eau et cuire 4 à 5 minutes.","Pousser les légumes sur le côté, ajouter les œufs battus et les brouiller dans la poêle.","Ajouter le riz, mélanger et faire sauter 2 à 3 minutes. Assaisonner avec la sauce soja si disponible, sinon sel et poivre."]},
+{name:"Spaghettis à la bolognaise de lentilles",price:"3,80 €",time:"35 min",ingredients:["250 g de spaghettis","150 g de lentilles vertes","1 carotte","1/2 oignon","1/2 boîte de tomates concassées","1 c. à soupe d'huile","Herbes de Provence, sel et poivre"],steps:["Rincer les lentilles et les cuire dans une casserole d'eau pendant 20 à 25 minutes. Égoutter.","Émincer l'oignon et couper la carotte en tout petits dés. Les faire revenir dans l'huile 5 minutes.","Ajouter les tomates, les lentilles cuites, les herbes et un peu d'eau. Laisser mijoter 8 à 10 minutes. Saler et poivrer.","Cuire les spaghettis dans une grande casserole d'eau bouillante salée, selon le temps indiqué sur le paquet.","Égoutter les pâtes et les servir nappées de sauce aux lentilles."]},
+{name:"Galettes croustillantes pommes de terre-carottes",price:"4,50 €",time:"35 min",ingredients:["500 g de pommes de terre","2 carottes","2 œufs","3 c. à soupe de farine","2 c. à soupe d'huile","1/4 de chou blanc","1 yaourt nature","1 c. à café de vinaigre ou moutarde","Sel et poivre"],steps:["Râper les pommes de terre et les carottes. Presser-les dans un torchon propre pour retirer un maximum d'eau.","Mélanger avec les œufs, la farine, le sel et le poivre.","Faire chauffer un peu d'huile dans une poêle. Déposer des petits tas, les aplatir et cuire 4 à 5 minutes de chaque côté. Procéder en plusieurs fournées.","Émincer finement le chou. Mélanger le yaourt avec vinaigre ou moutarde, sel et poivre pour faire une sauce.","Servir les galettes bien chaudes avec le chou et la sauce au yaourt."]},
+{name:"Cassoulet express aux haricots blancs",price:"6,50 €",time:"30 min",ingredients:["2 boîtes de haricots blancs (environ 480 g égouttés)","300 g de saucisse","1 carotte","1/2 oignon","1/2 boîte de tomates concassées","1 c. à soupe d'huile","Herbes de Provence, poivre"],steps:["Émincer l'oignon et couper la carotte en petits dés. Couper la saucisse en rondelles.","Faire dorer la saucisse dans une casserole ou une sauteuse. Retirer l'excès de gras si nécessaire.","Ajouter l'oignon et la carotte, puis faire revenir 5 minutes.","Ajouter les tomates, les haricots rincés et égouttés, les herbes et un petit verre d'eau.","Laisser mijoter 15 à 20 minutes à feu doux. Poivrer et goûter avant de saler, car la saucisse peut déjà être salée."]},
+{name:"Crêpes salées poireaux, jambon et fromage",price:"5,50 €",time:"40 min",ingredients:["200 g de farine","2 œufs","400 ml de lait environ","1 poireau","3 tranches de jambon","80 g de fromage râpé","1 noisette de beurre ou un peu d'huile","Sel et poivre"],steps:["Préparer la pâte : mélanger la farine et les œufs, puis verser progressivement le lait en fouettant. Ajouter une pincée de sel. Laisser reposer 10 minutes si possible.","Laver et émincer le poireau. Le faire fondre 10 à 12 minutes à la poêle avec un peu de beurre, un fond d'eau, du sel et du poivre.","Cuire 6 grandes crêpes fines dans une poêle légèrement graissée.","Garnir chaque crêpe de poireaux, de jambon et de fromage. Replier ou rouler.","Réchauffer à feu doux dans la poêle, couvert, jusqu'à ce que le fromage fonde. Servir avec des crudités si disponibles."]}
+];
+function get(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}}
+function put(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function renderChecks(){
+ const state=get("shop");let total=0,done=0;let out="";
+ groups.forEach(([g,items])=>{out+=`<div class="group-title">${g}<span class="muted">${items.length} articles</span></div><div class="card">`;items.forEach(([name,qty])=>{total++;if(state[name])done++;out+=`<div class="item ${state[name]?'checked':''}"><input type="checkbox" ${state[name]?'checked':''} aria-label="${name}" onchange="toggle('shop','${name}',this.checked)"><label><b>${name}</b><span class="qty">${qty}</span></label></div>`});out+="</div>"});
+ document.getElementById("shopping-list").innerHTML=out;document.getElementById("bought").textContent=`${done} / ${total}`;document.getElementById("remaining").textContent=total-done;document.getElementById("bar").style.width=(done/total*100)+"%";
+}
+function renderPantry(){let s=get("pantry");document.getElementById("pantry-list").innerHTML=pantry.map(n=>`<div class="item ${s[n]?'checked':''}"><input type="checkbox" ${s[n]?'checked':''} onchange="toggle('pantry','${n}',this.checked)"><label>${n}</label></div>`).join("")}
+function toggle(k,n,v){let s=get(k);s[n]=v;put(k,s);renderChecks();renderPantry()}
+function resetChecks(k){put(k,{});renderChecks();renderPantry()}
+function renderRecipes(){document.getElementById("recipes").innerHTML=meals.map((m,i)=>`<details class="card recipe"><summary><div class="meal"><span>${i+1}. ${m.name}</span><span class="price">${m.price}</span></div><span class="muted">${m.time} · 3 personnes</span></summary><div class="recipe-body"><h4>Ingrédients</h4><ul>${m.ingredients.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Étapes</h4><ol>${m.steps.map(x=>`<li>${x}</li>`).join("")}</ol></div></details>`).join("")}
+function renderBudget(){document.getElementById("budget-list").innerHTML=meals.map((m,i)=>`<div class="item"><label>${i+1}. ${m.name}</label><b>${m.price}</b></div>`).join("")}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")}));
+renderChecks();renderPantry();renderRecipes();renderBudget();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
